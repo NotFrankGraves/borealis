@@ -1,0 +1,35 @@
+# BOREALIS — Python dependencies
+# Install: pip install -r requirements.txt
+#
+# System packages also required (install via apt):
+#   sudo apt install vlc ffmpeg libvlc-dev
+#   sudo apt install bluez pipewire pipewire-audio pipewire-pulse wireplumber libspa-0.2-bluetooth
+#
+# For MPRIS2 (desktop media key support) — optional, Linux only:
+#   sudo apt install python3-dbus python3-gi gir1.2-glib-2.0
+
+# Core
+flask>=3.0
+python-vlc>=3.0.18122
+
+# Media fetching
+yt-dlp>=2024.1.1
+feedparser>=6.0
+
+# Hardware (Pi + Pirate Audio HAT only)
+# Install only for HAT mode:
+#   pip install gpiod st7789
+# gpiod>=2.0
+# st7789>=0.0.4
+
+# Image processing
+Pillow>=10.0
+
+# Library scanning
+tinytag>=1.9
+
+# System / monitoring
+psutil>=5.9
+
+# Bluetooth
+pexpect>=4.9

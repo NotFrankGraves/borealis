@@ -1,0 +1,19 @@
+# BOREALIS .gitattributes
+# Forces consistent line endings regardless of which OS commits/checks out
+# the files. Without this, Windows git can convert shell scripts to CRLF,
+# which breaks them when run on Linux (the Pi).
+
+# Always LF, never CRLF — these run on Linux (the Pi) and must stay LF
+*.sh   text eol=lf
+*.py   text eol=lf
+*.json text eol=lf
+
+# Markdown / text — LF is fine, these don't execute as code
+*.md   text eol=lf
+*.yml  text eol=lf
+*.txt  text eol=lf
+
+# Binary files — never touch line endings, never diff as text
+*.jpg  binary
+*.jpeg binary
+*.png  binary

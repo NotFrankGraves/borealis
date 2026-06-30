@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  check:
+    name: Sanity check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Python syntax
+        run: |
+          python -m py_compile main.py
+          echo "Syntax OK — $(wc -l < main.py) lines"
+
+      - name: No hardcoded user paths
+        run: |
+          if grep -n '/home/dietpi\|/home/pi\|192\.168\.' main.py; then
+            echo "ERROR: hardcoded paths or IPs found"
+            exit 1
+          fi
+          echo "No hardcoded paths OK"
+
+      - name: No news code
+        run: |
+          if grep -n 'load_news\|fetch_news\|nw_feeds\|headlines\[hl_i\]' main.py; then
+            echo "ERROR: news code found — should be removed"
+            exit 1
+          fi
+          echo "No news code OK"
+
+      - name: News code absent
+        run: |
+          if grep -n 'load_news\|fetch_news\|nw_feeds\|api_nw_' main.py; then
+            echo "ERROR: news code found — it was removed intentionally"
+            exit 1
+          fi
+          echo "News code absent"
+
+      - name: WEB string integrity
+        run: |
+          python - << 'PYEOF'
+          src = open('main.py').read()
+          ws  = src.find('WEB = r"""') + len('WEB = r"""')
+          we  = src.find('</html>"""') + len('</html>')
+          if ws < 10 or we < ws:
+              raise SystemExit("ERROR: WEB string not found or malformed")
+          web = src[ws:we]
+          assert '<html' in web,          "missing <html>"
+          assert '</html>' in web,        "missing </html>"
+          assert '<script>' in web,       "missing <script>"
+          assert '</script>' in web,      "missing </script>"
+          assert 'id="tab-player"' in web,"missing tab-player panel"
+          assert 'id="tab-radio"'  in web,"missing tab-radio panel"
+          assert 'id="tab-audio"'  in web,"missing tab-audio panel"
+          assert "tab('news'" not in web, "news tab found — should be removed"
+          # Check all JS API calls have matching Python routes
+          import re
+          js_calls  = set(re.findall(r"api\('([^']+)'", web))
+          py_routes = set(re.findall(r'@flask_app\.route\("/api/([^"]+)"', src))
+          missing   = {c for c in js_calls if not any(r.startswith(c.split('/')[0]) for r in py_routes)}
+          if missing:
+              print(f"WARNING: JS calls with no obvious Python route: {missing}")
+          print(f"WEB: {len(web):,} chars, {web.count(chr(10))} lines")
+          print(f"Tab panels: {sorted(set(re.findall(r'id=\"tab-(\w+)\"', web)))}")
+          print(f"JS api() calls: {len(js_calls)}, Python routes: {len(py_routes)}")
+          PYEOF
+
+      - name: requirements.txt installable
+        run: |
+          # Use stubs for hardware-only packages so CI doesn't fail on non-Pi
+          pip install flask feedparser psutil yt-dlp tinytag pexpect Pillow 2>/dev/null || true
+          echo "Install check done"

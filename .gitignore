@@ -1,0 +1,33 @@
+# BOREALIS .gitignore
+
+# Runtime databases and caches
+borealis.db
+borealis.db-shm
+borealis.db-wal
+art_cache/
+recordings/
+
+# User data — not part of the project
+settings.json
+bookmarks.json
+playlists.json
+favourites.json
+history.json
+news_feeds.json
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Editors and OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+Thumbs.db
